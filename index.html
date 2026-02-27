@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>DuChene Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- MAINTENANCE OVERLAY -->
+<div id="maintenanceOverlay" class="maintenance-overlay" style="display:none;">
+  <div class="maintenance-box">
+    <div class="maintenance-icon">⚙️</div>
+    <h2>System Maintenance</h2>
+    <p>DuChene Intelligence is undergoing its daily update cycle.</p>
+    <p class="maintenance-time">1:00 AM – 1:30 AM</p>
+    <p>All systems will resume automatically. Thank you for your patience.</p>
+    <div class="maintenance-progress"><div class="maintenance-bar"></div></div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-bg"></div>
+  <div class="login-container">
+    <div class="logo-wrap">
+      <div class="logo-icon">DI</div>
+      <h1 class="logo-text">DuChene<span>Intelligence</span></h1>
+    </div>
+    <p class="login-tagline">Medical Device Credentialing — Reimagined</p>
+    <div class="login-tabs">
+      <button class="tab-btn active" onclick="setLoginType('rep')">Sales Rep</button>
+      <button class="tab-btn" onclick="setLoginType('hospital')">Hospital</button>
+      <button class="tab-btn" onclick="setLoginType('admin')">Admin</button>
+    </div>
+    <div class="login-form">
+      <input type="text" id="loginEmail" placeholder="Email Address" class="form-input" />
+      <input type="password" id="loginPass" placeholder="Password" class="form-input" />
+      <div id="loginError" class="login-error"></div>
+      <button class="btn-primary" onclick="handleLogin()">Access Platform</button>
+      <button class="btn-ghost" onclick="showDemo()">Demo Access</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="screen">
+  <div class="admin-header">
+    <div class="logo-small">DI <span>ADMIN</span></div>
+    <button class="btn-danger-sm" onclick="logout()">Logout</button>
+  </div>
+  <div class="admin-body">
+    <h2 class="admin-title">System Control Center</h2>
+    <div class="admin-grid">
+      <div class="admin-card">
+        <div class="admin-card-icon">🔧</div>
+        <h3>System Status</h3>
+        <div class="status-row"><span class="dot green"></span> Core Engine: Online</div>
+        <div class="status-row"><span class="dot green"></span> AI Agent: Active</div>
+        <div class="status-row"><span class="dot green"></span> Database Sync: Live</div>
+        <div class="status-row"><span class="dot yellow"></span> Maintenance: 1:00–1:30 AM</div>
+        <button class="btn-admin" onclick="triggerMaintenance()">Trigger Maintenance Mode</button>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-icon">👥</div>
+        <h3>Platform Users</h3>
+        <div class="stat-row"><span>Total Reps</span><strong>1,247</strong></div>
+        <div class="stat-row"><span>Hospitals</span><strong>83</strong></div>
+        <div class="stat-row"><span>Pending Approvals</span><strong>14</strong></div>
+        <div class="stat-row"><span>Active Sessions</span><strong>38</strong></div>
+        <button class="btn-admin" onclick="adminAlert('User management module loaded.')">Manage Users</button>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-icon">🐛</div>
+        <h3>Bug Log</h3>
+        <div class="bug-item resolved">✓ Token refresh delay — resolved</div>
+        <div class="bug-item resolved">✓ Name change validation — resolved</div>
+        <div class="bug-item active">⚠ Reptrax sync latency — monitoring</div>
+        <button class="btn-admin" onclick="adminAlert('Bug report filed for next maintenance cycle.')">File New Bug</button>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-icon">⚙️</div>
+        <h3>Platform Settings</h3>
+        <label class="toggle-row"><span>Auto-renewal alerts</span><input type="checkbox" checked /><span class="toggle"></span></label>
+        <label class="toggle-row"><span>AI credentialing review</span><input type="checkbox" checked /><span class="toggle"></span></label>
+        <label class="toggle-row"><span>Real-time hospital sync</span><input type="checkbox" checked /><span class="toggle"></span></label>
+        <label class="toggle-row"><span>Maintenance mode auto</span><input type="checkbox" checked /><span class="toggle"></span></label>
+        <button class="btn-admin" onclick="adminAlert('Settings saved.')">Save Settings</button>
+      </div>
+    </div>
+    <div class="admin-card full-width">
+      <h3>🤖 AI Agent Console</h3>
+      <div class="console-log" id="adminConsole">
+        <div class="log-line">[01:30:00] ✓ Nightly maintenance complete — 0 critical errors</div>
+        <div class="log-line">[02:14:32] ✓ Auto-renewed 3 expired vaccinations for active reps</div>
+        <div class="log-line">[07:02:11] ✓ Synced 12 new hospital credentialing requirements</div>
+        <div class="log-line">[09:45:03] ⚠ Detected inconsistency in Reptrax approval logic — flagged</div>
+        <div class="log-line">[11:22:44] ✓ 4 new reps onboarded successfully</div>
+        <div class="log-line">[13:08:19] ✓ 2 name change requests processed and approved</div>
+      </div>
+      <button class="btn-admin" onclick="addConsoleLog()">Refresh Console</button>
+    </div>
+  </div>
+</div>
+
+<!-- REP DASHBOARD -->
+<div id="repDashboard" class="screen">
+  <div class="top-bar">
+    <div class="logo-small">DI</div>
+    <div class="top-center">
+      <div class="agent-pulse"><span class="pulse-dot"></span> Agent Active</div>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" onclick="showPanel('repNotifications')">🔔<span class="badge" id="notifBadge">3</span></button>
+      <button class="icon-btn" onclick="logout()">⬅</button>
+    </div>
+  </div>
+
+  <div class="dashboard-hero">
+    <div class="hero-left">
+      <h2>Welcome back,<br/><span id="repName">Alex Johnson</span></h2>
+      <p class="hero-sub">Your credentials are being monitored 24/7</p>
+    </div>
+    <div class="hero-right">
+      <div class="cred-score-ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#1a2332" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#f0a500" stroke-width="10"
+            stroke-dasharray="283" stroke-dashoffset="42" stroke-linecap="round"
+            transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="score-inner">
+          <span class="score-num">85%</span>
+          <span class="score-label">Compliant</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showRepSection('overview')">Overview</button>
+    <button class="nav-tab" onclick="showRepSection('credentials')">Credentials</button>
+    <button class="nav-tab" onclick="showRepSection('hospitals')">Hospitals</button>
+    <button class="nav-tab" onclick="showRepSection('cases')">Cases</button>
+    <button class="nav-tab" onclick="showRepSection('agent')">AI Agent</button>
+  </div>
+
+  <!-- OVERVIEW SECTION -->
+  <div id="sec-overview" class="section active">
+    <div class="cards-grid">
+      <div class="dash-card clickable" onclick="showRepSection('credentials')">
+        <div class="card-icon">📋</div>
+        <div class="card-data">
+          <span class="card-num">12</span>
+          <span class="card-label">Active Credentials</span>
+        </div>
+        <div class="card-status ok">All Current</div>
+      </div>
+      <div class="dash-card clickable alert-card" onclick="showRepSection('credentials')">
+        <div class="card-icon">⚠️</div>
+        <div class="card-data">
+          <span class="card-num">2</span>
+          <span class="card-label">Expiring Soon</span>
+        </div>
+        <div class="card-status warn">Action Needed</div>
+      </div>
+      <div class="dash-card clickable" onclick="showRepSection('hospitals')">
+        <div class="card-icon">🏥</div>
+        <div class="card-data">
+          <span class="card-num">7</span>
+          <span class="card-label">Approved Hospitals</span>
+        </div>
+        <div class="card-status ok">Verified</div>
+      </div>
+      <div class="dash-card clickable" onclick="showRepSection('cases')">
+        <div class="card-icon">🗓️</div>
+        <div class="card-data">
+          <span class="card-num">3</span>
+          <span class="card-label">Cases This Week</span>
+        </div>
+        <div class="card-status ok">Cleared</div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h3 class="block-title">AI Agent Activity</h3>
+      <div class="activity-feed" id="repActivityFeed">
+        <div class="activity-item success">
+          <span class="act-icon">✓</span>
+          <div class="act-content">
+            <strong>Flu vaccination auto-renewed</strong>
+            <span>Submitted to all 7 hospitals · 2 hrs ago</span>
+          </div>
+        </div>
+        <div class="activity-item warning">
+          <span class="act-icon">⚠</span>
+          <div class="act-content">
+            <strong>TB Test expiring in 21 days</strong>
+            <span>Schedule renewal — agent will auto-submit · Today</span>
+          </div>
+        </div>
+        <div class="activity-item success">
+          <span class="act-icon">✓</span>
+          <div class="act-content">
+            <strong>Background check verified</strong>
+            <span>Accepted by Memorial Medical Center · Yesterday</span>
+          </div>
+        </div>
+        <div class="activity-item info">
+          <span class="act-icon">ℹ</span>
+          <div class="act-content">
+            <strong>St. Luke's updated badge policy</strong>
+            <span>Agent reviewing requirements · 1 day ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h3 class="block-title">Upcoming Cases</h3>
+      <div class="case-list">
+        <div class="case-item cleared">
+          <div class="case-info">
+            <strong>Total Hip Replacement</strong>
+            <span>Memorial Medical Center · Tomorrow 7:30 AM</span>
+          </div>
+          <div class="case-badge cleared">✓ Cleared</div>
+        </div>
+        <div class="case-item cleared">
+          <div class="case-info">
+            <strong>Knee Arthroplasty</strong>
+            <span>St. Luke's Hospital · Wed 9:00 AM</span>
+          </div>
+          <div class="case-badge cleared">✓ Cleared</div>
+        </div>
+        <div class="case-item warning">
+          <div class="case-info">
+            <strong>Spinal Fusion</strong>
+            <span>University Health · Fri 6:00 AM</span>
+          </div>
+          <div class="case-badge warn">⚠ Review</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDENTIALS SECTION -->
+  <div id="sec-credentials" class="section">
+    <div class="section-header-row">
+      <h3>My Credentials</h3>
+      <button class="btn-primary-sm" onclick="showUpload()">+ Upload</button>
+    </div>
+    <div id="uploadModal" class="modal" style="display:none;">
+      <div class="modal-box">
+        <h3>Upload Credential</h3>
+        <select class="form-input" id="credType">
+          <option>Select Credential Type</option>
+          <option>Flu Vaccination</option>
+          <option>COVID Vaccination</option>
+          <option>TB Test</option>
+          <option>Hepatitis B</option>
+          <option>Background Check</option>
+          <option>Drug Screen</option>
+          <option>Medical License</option>
+          <option>OSHA Training</option>
+          <option>HIPAA Training</option>
+        </select>
+        <input type="date" class="form-input" id="credExpiry" placeholder="Expiration Date"/>
+        <div class="upload-area" onclick="simulateUpload()">
+          <div class="upload-icon">📎</div>
+          <p>Tap to upload document</p>
+          <span id="uploadFileName">No file selected</span>
+        </div>
+        <div class="modal-btns">
+          <button class="btn-primary" onclick="submitCredential()">Submit to All Hospitals</button>
+          <button class="btn-ghost" onclick="hideUpload()">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="cred-list">
+      <div class="cred-item active">
+        <div class="cred-icon">💉</div>
+        <div class="cred-info">
+          <strong>Flu Vaccination</strong>
+          <span>Expires: Oct 2025 · 7/7 hospitals accepted</span>
+        </div>
+        <div class="cred-badge active">Active</div>
+      </div>
+      <div class="cred-item active">
+        <div class="cred-icon">💉</div>
+        <div class="cred-info">
+          <strong>COVID-19 Vaccination</strong>
+          <span>Expires: N/A · 7/7 hospitals accepted</span>
+        </div>
+        <div class="cred-badge active">Active</div>
+      </div>
+      <div class="cred-item warning">
+        <div class="cred-icon">🩺</div>
+        <div class="cred-info">
+          <strong>TB Test</strong>
+          <span>Expires: Mar 2025 · 21 days remaining</span>
+        </div>
+        <div class="cred-badge warn">Expiring</div>
+      </div>
+      <div class="cred-item active">
+        <div class="cred-icon">🔍</div>
+        <div class="cred-info">
+          <strong>Background Check</strong>
+          <span>Expires: Dec 2025 · 7/7 hospitals accepted</span>
+        </div>
+        <div class="cred-badge active">Active</div>
+      </div>
+      <div class="cred-item active">
+        <div class="cred-icon">💊</div>
+        <div class="cred-info">
+          <strong>Drug Screen</strong>
+          <span>Expires: Jun 2025 · 7/7 hospitals accepted</span>
+        </div>
+        <div class="cred-badge active">Active</div>
+      </div>
+      <div class="cred-item warning">
+        <div class="cred-icon">📋</div>
+        <div class="cred-info">
+          <strong>HIPAA Training</strong>
+          <span>Expires: Feb 2025 · 4/7 hospitals accepted</span>
+        </div>
+        <div class="cred-badge warn">Expiring</div>
+      </div>
+      <div class="cred-item active">
+        <div class="cred-icon">🛡️</div>
+        <div class="cred-info">
+          <strong>OSHA Training</strong>
+          <span>Expires: Sep 2025 · 7/7 hospitals accepted</span>
+        </div>
+        <div class="cred-badge active">Active</div>
+      </div>
+    </div>
+    <div class="section-block">
+      <h3 class="block-title">Name Change Request</h3>
+      <p class="helper-text">Unlike legacy platforms, name changes are processed instantly with proper documentation.</p>
+      <input type="text" class="form-input" placeholder="New Legal Name" id="newNameInput"/>
+      <button class="btn-primary" onclick="processNameChange()">Request Name Change</button>
+    </div>
+  </div>
+
+  <!-- HOSPITALS SECTION -->
+  <div id="sec-hospitals" class="section">
+    <div class="section-header-row">
+      <h3>My Hospitals</h3>
+      <button class="btn-primary-sm" onclick="addHospital()">+ Add</button>
+    </div>
+    <div class="hospital-list">
+      <div class="hospital-item">
+        <div class="hosp-icon">🏥</div>
+        <div class="hosp-info">
+          <strong>Memorial Medical Center</strong>
+          <span>All credentials verified · Last visit: Yesterday</span>
+        </div>
+        <div class="hosp-badge ok">✓</div>
+      </div>
+      <div class="hospital-item">
+        <div class="hosp-icon">🏥</div>
+        <div class="hosp-info">
+          <strong>St. Luke's Hospital</strong>
+          <span>All credentials verified · Last visit: 3 days ago</span>
+        </div>
+        <div class="hosp-badge ok">✓</div>
+      </div>
+      <div class="hospital-item">
+        <div class="hosp-icon">🏥</div>
+        <div class="hosp-info">
+          <strong>University Health System</strong>
+          <span>HIPAA renewal pending · Last visit: 1 week ago</span>
+        </div>
+        <div class="hosp-badge warn">⚠</div>
+      </div>
+      <div class="hospital-item">
+        <div class="hosp-icon">🏥</div>
+        <div class="hosp-info">
+          <strong>Northside Medical</strong>
+          <span>All credentials verified · Last visit: 2 weeks ago</span>
+        </div>
+        <div class="hosp-badge ok">✓</div>
+      </div>
+      <div class="hospital-item">
+        <div class="hosp-icon">🏥</div>
+        <div class="hosp-info">
+          <strong>Piedmont Hospital</strong>
+          <span>All credentials verified · Last visit: 2 weeks ago</span>
+        </div>
+        <div class="hosp-badge ok">✓</div>
+      </div>
+    </div>
+    <div class="section-block">
+      <h3 class="block-title">Add New Hospital</h3>
+      <p class="helper-text">Agent will automatically cross-reference your credentials against this hospital's requirements and flag any gaps.</p>
+      <input type="text" class="form-input" placeholder="Hospital Name" id="hospitalName"/>
+      <input type="text" class="form-input" placeholder="City, State" id="hospitalCity"/>
+      <button class="btn-primary" onclick="joinHospital()">Submit & Auto-Credential</button>
+    </div>
+  </div>
+
+  <!-- CASES SECTION -->
+  <div id="sec-cases" class="section">
+    <div class="section-header-row">
+      <h3>Case Calendar</h3>
+      <button class="btn-primary-sm" onclick="addCase()">+ Add Case</button>
+    </div>
+    <div class="case-list-full" id="caseList">
+      <div class="case-full-item cleared">
+        <div class="case-date-col">
+          <span class="case-day">MON</span>
+          <span class="case-num">27</span>
+        </div>
+        <div class="case-detail">
+          <strong>Total Hip Replacement</strong>
+          <span>Memorial Medical Center · 7:30 AM · Dr. Williams</span>
+          <span class="case-cred-status ok">✓ Credential cleared for this facility</span>
+        </div>
+      </div>
+      <div class="case-full-item cleared">
+        <div class="case-date-col">
+          <span class="case-day">WED</span>
+          <span class="case-num">29</span>
+        </div>
+        <div class="case-detail">
+          <strong>Knee Arthroplasty</strong>
+          <span>St. Luke's Hospital · 9:00 AM · Dr. Patel</span>
+          <span class="case-cred-status ok">✓ Credential cleared for this facility</span>
+        </div>
+      </div>
+      <div class="case-full-item warning">
+        <div class="case-date-col">
+          <span class="case-day">FRI</span>
+          <span class="case-num">31</span>
+        </div>
+        <div class="case-detail">
+          <strong>Spinal Fusion</strong>
+          <span>University Health · 6:00 AM · Dr. Chen</span>
+          <span class="case-cred-status warn">⚠ HIPAA renewal needed before entry</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI AGENT SECTION -->
+  <div id="sec-agent" class="section">
+    <div class="agent-header">
+      <div class="agent-avatar">
+        <div class="agent-ring"></div>
+        <div class="agent-core">AI</div>
+      </div>
+      <div class="agent-title-block">
+        <h3>DuChene AI Agent</h3>
+        <span class="agent-status-text"><span class="pulse-dot"></span> Running 24/7</span>
+      </div>
+    </div>
+    <div class="agent-stats">
+      <div class="agent-stat">
+        <span class="astat-num">847</span>
+        <span class="astat-label">Auto-actions taken</span>
+      </div>
+      <div class="agent-stat">
+        <span class="astat-num">$1,234</span>
+        <span class="astat-label">Saved in redundant fees</span>
+      </div>
+      <div class="agent-stat">
+        <span class="astat-num">0</span>
+        <span class="astat-label">Missed cases</span>
+      </div>
+    </div>
+    <div class="agent-chat-wrap">
+      <h4>Ask the Agent</h4>
+      <div class="chat-feed" id="chatFeed">
+        <div class="chat-msg agent-msg">Hi! I'm your DuChene AI agent. I monitor your credentials 24/7 and handle everything automatically. What can I help you with?</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about credentials, cases, hospitals..." onkeydown="if(event.key==='Enter') sendChat()"/>
+        <button class="chat-send" onclick="sendChat()">▶</button>
+      </div>
+    </div>
+    <div class="section-block">
+      <h3 class="block-title">Agent Schedule</h3>
+      <div class="schedule-item"><span class="sched-time">1:00 AM</span><span class="sched-desc">Daily maintenance window begins</span></div>
+      <div class="schedule-item"><span class="sched-time">1:30 AM</span><span class="sched-desc">Maintenance complete — bug fixes applied, systems updated</span></div>
+      <div class="schedule-item"><span class="sched-time">Continuous</span><span class="sched-desc">Credential monitoring, expiry alerts, hospital sync</span></div>
+      <div class="schedule-item"><span class="sched-time">Real-time</span><span class="sched-desc">Auto-submission of renewals to all connected hospitals</span></div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS PANEL -->
+  <div id="repNotifications" class="side-panel">
+    <div class="panel-header">
+      <h3>Notifications</h3>
+      <button onclick="hidePanel('repNotifications')">✕</button>
+    </div>
+    <div class="notif-list">
+      <div class="notif-item warn">
+        <strong>TB Test expiring in 21 days</strong>
+        <p>Agent will auto-submit renewal once uploaded</p>
+        <span>Today</span>
+      </div>
+      <div class="notif-item warn">
+        <strong>HIPAA Training renewal needed</strong>
+        <p>Required by University Health before next case</p>
+        <span>Today</span>
+      </div>
+      <div class="notif-item info">
+        <strong>St. Luke's updated requirements</strong>
+        <p>New mask policy effective March 1</p>
+        <span>Yesterday</span>
+      </div>
+    </div>
+  </div>
+  <div class="panel-overlay" id="panelOverlay" onclick="hideAllPanels()"></div>
+</div>
+
+<!-- HOSPITAL DASHBOARD -->
+<div id="hospitalDashboard" class="screen">
+  <div class="top-bar">
+    <div class="logo-small">DI</div>
+    <div class="top-center">
+      <div class="agent-pulse"><span class="pulse-dot"></span> Facility Mode</div>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" onclick="logout()">⬅</button>
+    </div>
+  </div>
+  <div class="dashboard-hero compact">
+    <h2>Memorial Medical Center</h2>
+    <p class="hero-sub">Vendor Management Dashboard</p>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showHospSection('hoverview')">Overview</button>
+    <button class="nav-tab" onclick="showHospSection('hvendors')">Vendors</button>
+    <button class="nav-tab" onclick="showHospSection('hrequirements')">Requirements</button>
+    <button class="nav-tab" onclick="showHospSection('hreports')">Reports</button>
+  </div>
+
+  <div id="sec-hoverview" class="section active">
+    <div class="cards-grid">
+      <div class="dash-card">
+        <div class="card-icon">👤</div>
+        <div class="card-data"><span class="card-num">142</span><span class="card-label">Active Vendors</span></div>
+        <div class="card-status ok">Verified</div>
+      </div>
+      <div class="dash-card alert-card">
+        <div class="card-icon">⚠️</div>
+        <div class="card-data"><span class="card-num">8</span><span class="card-label">Expiring Soon</span></div>
+        <div class="card-status warn">Review</div>
+      </div>
+      <div class="dash-card">
+        <div class="card-icon">🚫</div>
+        <div class="card-data"><span class="card-num">2</span><span class="card-label">Access Denied</span></div>
+        <div class="card-status bad">Blocked</div>
+      </div>
+      <div class="dash-card">
+        <div class="card-icon">📥</div>
+        <div class="card-data"><span class="card-num">6</span><span class="card-label">Pending Review</span></div>
+        <div class="card-status ok">In Queue</div>
+      </div>
+    </div>
+    <div class="section-block">
+      <h3 class="block-title">Real-Time Entry Verification</h3>
+      <p class="helper-text">Scan or enter rep ID to instantly verify credentials at the door.</p>
+      <input type="text" class="form-input" placeholder="Enter Rep ID or scan badge..." id="repVerifyId"/>
+      <button class="btn-primary" onclick="verifyRep()">Verify Now</button>
+      <div id="verifyResult" class="verify-result" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div id="sec-hvendors" class="section">
+    <div class="section-header-row"><h3>Vendor Directory</h3></div>
+    <div class="hospital-list">
+      <div class="hospital-item" onclick="showVendorDetail('Alex Johnson')">
+        <div class="hosp-icon">👤</div>
+        <div class="hosp-info"><strong>Alex Johnson — Stryker</strong><span>All credentials current · Expires Oct 2025</span></div>
+        <div class="hosp-badge ok">✓</div>
+      </div>
+      <div class="hospital-item" onclick="showVendorDetail('Maria Gonzalez')">
+        <div class="hosp-icon">👤</div>
+        <div class="hosp-info"><strong>Maria Gonzalez — Zimmer Biomet</strong><span>TB test expiring · 21 days</span></div>
+        <div class="hosp-badge warn">⚠</div>
+      </div>
+      <div class="hospital-item" onclick="showVendorDetail('James Park')">
+        <div class="hosp-icon">👤</div>
+        <div class="hosp-info"><strong>James Park — Medtronic</strong><span>All credentials current</span></div>
+        <div class="hosp-badge ok">✓</div>
+      </div>
+      <div class="hospital-item" onclick="showVendorDetail('Sara Mills')">
+        <div class="hosp-icon">👤</div>
+        <div class="hosp-info"><strong>Sara Mills — DePuy Synthes</strong><span>Background check pending</span></div>
+        <div class="hosp-badge warn">⚠</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-hrequirements" class="section">
+    <div class="section-header-row"><h3>Facility Requirements</h3><button class="btn-primary-sm" onclick="addRequirement()">+ Add</button></div>
+    <div class="cred-list">
+      <div class="cred-item active"><div class="cred-icon">💉</div><div class="cred-info"><strong>Flu Vaccination</strong><span>Required annually · All vendors</span></div><div class="cred-badge active">Active</div></div>
+      <div class="cred-item active"><div class="cred-icon">💉</div><div class="cred-info"><strong>COVID-19 Vaccination</strong><span>Required · All vendors</span></div><div class="cred-badge active">Active</div></div>
+      <div class="cred-item active"><div class="cred-icon">🩺</div><div class="cred-info"><strong>TB Test</strong><span>Required every 2 years · All vendors</span></div><div class="cred-badge active">Active</div></div>
+      <div class="cred-item active"><div class="cred-icon">🔍</div><div class="cred-info"><strong>Background Check</strong><span>Required annually · All vendors</span></div><div class="cred-badge active">Active</div></div>
+      <div class="cred-item active"><div class="cred-icon">📋</div><div class="cred-info"><strong>HIPAA Training</strong><span>Required annually · All vendors</span></div><div class="cred-badge active">Active</div></div>
+    </div>
+    <div class="section-block">
+      <h3 class="block-title">Add New Requirement</h3>
+      <input type="text" class="form-input" placeholder="Requirement Name"/>
+      <select class="form-input"><option>All Vendors</option><option>OR Access Only</option><option>ICU Access Only</option></select>
+      <button class="btn-primary" onclick="saveRequirement()">Save & Notify All Vendors</button>
+    </div>
+  </div>
+
+  <div id="sec-hreports" class="section">
+    <div class="section-header-row"><h3>Compliance Reports</h3></div>
+    <div class="report-list">
+      <div class="report-item" onclick="downloadReport('Monthly Compliance Summary')"><span>📊</span><div><strong>Monthly Compliance Summary</strong><span>Feb 2025 · 142 vendors</span></div><span>↓</span></div>
+      <div class="report-item" onclick="downloadReport('Expiring Credentials Report')"><span>⚠️</span><div><strong>Expiring Credentials Report</strong><span>Next 30 days · 8 vendors</span></div><span>↓</span></div>
+      <div class="report-item" onclick="downloadReport('Audit-Ready Vendor Report')"><span>📋</span><div><strong>Audit-Ready Vendor Report</strong><span>Full credential history</span></div><span>↓</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
